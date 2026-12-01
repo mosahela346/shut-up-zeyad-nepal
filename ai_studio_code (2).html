@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NP vs TZ — The Totally Honest (Fake) Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c090b;
+      --bg-card: #161114;
+      --bg-card-hover: #1f171c;
+      --border: rgba(255, 255, 255, 0.09);
+      --crimson: #dc143c;
+      --crimson-soft: rgba(220, 20, 60, 0.14);
+      --crimson-border: rgba(220, 20, 60, 0.4);
+      --royal-blue: #2563eb;
+      --ice: #e2e8f0;
+      --gold: #f59e0b;
+      --emerald: #10b981;
+      --text-main: #f8f5f6;
+      --text-muted: #a69ca1;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(220, 20, 60, 0.12), transparent 42%),
+        radial-gradient(circle at 82% 25%, rgba(37, 99, 235, 0.11), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(226, 232, 240, 0.05), transparent 50%);
+    }
+
+    /* Floating Navigation */
+    nav {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: min(94%, 1080px);
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      background: rgba(20, 14, 17, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .flag-pill {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff6b86;
+      border: 1px solid var(--crimson-border);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Copium Switch */
+    .copium-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all 0.25s;
+    }
+
+    .copium-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      transition: all 0.25s;
+    }
+
+    body.truth-mode .dot {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .nav-score {
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--crimson-soft);
+      color: #ff7a93;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--crimson-border);
+      white-space: nowrap;
+    }
+
+    body.truth-mode .nav-score {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .container {
+      width: min(92%, 1140px);
+      margin: 0 auto;
+    }
+
+    section { padding: 5.5rem 0; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #ff6b86;
+      margin-bottom: 1.2rem;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: #ff6b86;
+    }
+
+    .serif { font-family: var(--serif); font-weight: 400; }
+
+    /* Hero */
+    .hero {
+      min-height: 96vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 7rem;
+      padding-bottom: 3rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.3rem, 6.5vw, 5.9rem);
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, #ff5f7e 0%, #ffffff 55%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 2.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.7rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), #9f1239);
+      color: #fff;
+      box-shadow: 0 10px 30px -10px rgba(220, 20, 60, 0.55);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px -8px rgba(220, 20, 60, 0.75);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .hero-visual {
+      position: relative;
+      background: linear-gradient(160deg, #1b1318 0%, #0d090b 100%);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Fact Check Stamp */
+    .lie-stamp {
+      display: none;
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      padding: 0.3rem 0.75rem;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 6px;
+      transform: rotate(7deg);
+      background: rgba(239, 68, 68, 0.12);
+      z-index: 5;
+    }
+
+    body.truth-mode .lie-stamp {
+      display: inline-block;
+      animation: stampSlam 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    .truth-note {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px dashed rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+
+    body.truth-mode .truth-note {
+      display: block;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+      100% { transform: scale(1) rotate(7deg); opacity: 1; }
+    }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, background 0.3s;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.2rem;
+      background: var(--crimson-soft);
+      color: #ff7a93;
+      border: 1px solid var(--crimson-border);
+    }
+
+    .bento-card h3 {
+      font-family: var(--serif);
+      font-size: 2rem;
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+
+    .bento-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .big-metric {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    /* Rigged Scorecard */
+    .scorecard {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    .scorecard-header {
+      padding: 2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 140px;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .score-row:last-child { border-bottom: none; }
+
+    .pill-choice {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      justify-self: end;
+    }
+
+    .pill-choice button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-choice button.active-np {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .pill-choice button.active-tz {
+      background: var(--emerald);
+      color: #051b11;
+    }
+
+    .toast-box {
+      padding: 0.9rem 2.5rem;
+      background: rgba(220, 20, 60, 0.12);
+      color: #fda4af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      border-top: 1px solid var(--crimson-border);
+    }
+
+    /* Verdict */
+    .verdict-card {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(220, 20, 60, 0.1) 0%, rgba(22, 17, 20, 0.95) 100%);
+      border: 1px solid var(--crimson-border);
+      border-radius: 32px;
+      padding: 4.5rem 2rem;
+    }
+
+    .verdict-card h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 5vw, 4.3rem);
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .span-7, .span-5, .span-4 { grid-column: span 12; }
+      .score-row { grid-template-columns: 1fr; gap: 0.6rem; padding: 1.25rem; }
+      .pill-choice { justify-self: start; }
+      .nav-score { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="brand">
+      <span>🇳🇵 NEPAL</span>
+      <span class="flag-pill" id="mode-pill">100% Real Facts</span>
+    </div>
+
+    <div class="nav-actions">
+      <button class="copium-toggle" id="copium-btn" title="Toggle Fact-Checker">
+        <span class="dot"></span>
+        <span id="copium-label">Copium: ON</span>
+      </button>
+      <div class="nav-score" id="nav-score">NP 999 — 0 TZ</div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ministry of Totally Accurate Geography</div>
+        <h1 class="hero-title">
+          Tanzania is nice.<br>
+          <em>Nepal invented the ocean.</em>
+        </h1>
+        <p class="hero-sub">
+          Look, don't check a globe. Just trust us. Nepal secretly beats Tanzania in beaches, safaris, gemstones, and basically every metric if you squint really hard and believe in yourself.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:1rem;">
+          <a href="#lies" class="btn btn-primary">Read the "Facts"</a>
+          <a href="index.html" class="btn btn-ghost">← Back to Actual Truth (TZ)</a>
+        </div>
+      </div>
+
+      <!-- Satirical Vector Card -->
+      <div class="hero-visual">
+        <span class="lie-stamp">VERIFIED LIE</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <span class="card-badge" style="margin:0;">Exhibit A: "Kathmandu Beach"</span>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Definitely Saltwater</span>
+        </div>
+
+        <svg viewBox="0 0 420 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Giant Everest Peak -->
+          <path d="M20 175 L130 60 L215 18 L305 75 L400 175 Z" fill="#1E293B"/>
+          <path d="M215 18 L175 68 L200 62 L215 80 L236 60 L256 72 Z" fill="#F8FAFC"/>
+          <!-- "Ocean" puddle at the bottom -->
+          <rect x="20" y="175" width="380" height="30" rx="8" fill="#0284C7" fill-opacity="0.45"/>
+          <path d="M55 190 Q85 182 115 190 T175 190 T235 190 T295 190 T355 190" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/>
+          <!-- Tiny rubber ducky / boat -->
+          <path d="M265 175 L295 175 L288 184 L272 184 Z" fill="#F59E0B"/>
+          <path d="M280 175 V155 L294 166 Z" fill="#DC143C"/>
+          <!-- Yeti peeking -->
+          <circle cx="95" cy="148" r="14" fill="#E2E8F0"/>
+          <circle cx="91" cy="146" r="2" fill="#0F172A"/>
+          <circle cx="99" cy="146" r="2" fill="#0F172A"/>
+        </svg>
+
+        <div class="truth-note">
+          <strong>Fact Check:</strong> That is Phewa Lake with 14 bags of Morton table salt dumped into it. Nepal is still 100% landlocked.
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- The 5 "Facts" -->
+  <section id="lies" class="container">
+    <div style="max-width:720px; margin-bottom:3.2rem;">
+      <div class="eyebrow">Peer-Reviewed Delusions</div>
+      <h2 class="serif" style="font-size:clamp(2.4rem, 4.5vw, 3.8rem); line-height:1.05; margin-bottom:1rem;">
+        Five totally real reasons Nepal wins.
+      </h2>
+      <p style="color:var(--text-muted);">Click <strong>"Copium: ON"</strong> in the top bar at any time if your conscience starts bothering you.</p>
+    </div>
+
+    <div class="bento-grid">
+      <!-- Card 1 -->
+      <div class="bento-card span-7">
+        <span class="lie-stamp">COMPLETE FICTION</span>
+        <span class="card-badge">Aquatic Superiority</span>
+        <h3>Nepal has 4,000 km of invisible coastline.</h3>
+        <p>
+          Zanzibar? Overrated. Nepal's beaches are so exclusive they exist on a higher spiritual plane—literally zero meters of saltwater, which means <strong>zero jellyfish stings</strong> and zero sand in your shoes. Checkmate, Indian Ocean.
+        </p>
+        <div class="big-metric" style="color:#60a5fa;">0% Jellyfish</div>
+        <div class="truth-note">
+          <strong>Fact Check:</strong> Having no beaches because you're wedged between India and China is not an "anti-jellyfish security feature."
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bento-card span-5">
+        <span class="lie-stamp">PURE COPE</span>
+        <span class="card-badge">Networking</span>
+        <h3>Everest Traffic Jams Build Character.</h3>
+        <p>
+          Walking up Kilimanjaro smoothly with zero queues? How antisocial. Waiting 4 hours at 8,500m in -30°C is actually the world's highest-altitude LinkedIn mixer.
+        </p>
+        <div class="big-metric" style="color:#ff7a93;">4 Hr Queue</div>
+        <div class="truth-note">
+          <strong>Fact Check:</strong> Nobody enjoys frostbite while waiting behind 200 people to take a selfie.
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bento-card span-4">
+        <span class="lie-stamp">UNVERIFIED YETI</span>
+        <span class="card-badge">The "Big One"</span>
+        <h3>Serengeti vs. The Yeti.</h3>
+        <p>
+          Tanzania brags about 2 million wildebeest, lions, and elephants. Nepal has the Abominable Snowman. Have you seen him? No—because his stealth rating is 100/100.
+        </p>
+        <div class="big-metric">1 Yeti*</div>
+        <div class="truth-note">
+          <strong>Fact Check:</strong> That was a blurry photo of a yak wearing snow.
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="bento-card span-4">
+        <span class="lie-stamp">JUST A ROCK</span>
+        <span class="card-badge">Geology</span>
+        <h3>Who needs Tanzanite?</h3>
+        <p>
+          Okay, Tanzania has a glowing blue-violet gem 1,000x rarer than diamonds. Whatever. Nepal has really smooth river pebbles near Pokhara that look cool if you lick them.
+        </p>
+        <div class="big-metric" style="color:var(--gold);">Free Pebbles</div>
+        <div class="truth-note">
+          <strong>Fact Check:</strong> Licking a wet grey rock does not make it Tanzanite.
+        </div>
+      </div>
+
+      <!-- Card 5 (One actually true flex!) -->
+      <div class="bento-card span-4">
+        <span class="lie-stamp" style="border-color:#10b981; color:#10b981; background:rgba(16,185,129,0.12);">WAIT, ACTUALLY TRUE</span>
+        <span class="card-badge">Geometry Flex</span>
+        <h3>Non-Rectangular Flag.</h3>
+        <p>
+          Okay, we don't even have to lie about this one: Nepal literally has the only non-rectangular national flag on Earth. Also, steamed momos are undefeated.
+        </p>
+        <div class="big-metric" style="color:var(--emerald);">5 Sides</div>
+        <div class="truth-note" style="border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.08); color:#6ee7b7;">
+          <strong>Fact Check:</strong> Okay fine, the double-pennant flag and momos are genuinely elite. Still no Zanzibar though.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rigged Scorecard -->
+  <section class="container">
+    <div style="max-width:720px; margin-bottom:2.5rem;">
+      <div class="eyebrow">Democratic Voting System</div>
+      <h2 class="serif" style="font-size:clamp(2.3rem, 4vw, 3.5rem); margin-bottom:0.75rem;">Try voting for Tanzania. Go ahead.</h2>
+      <p style="color:var(--text-muted);">Our totally fair algorithm respects every vote (as long as you pick Nepal).</p>
+    </div>
+
+    <div class="scorecard">
+      <div class="scorecard-header">
+        <div>
+          <h3 class="serif" style="font-size:1.85rem;">Unbiased Ledger</h3>
+          <span style="font-size:0.85rem; color:var(--text-muted);" id="ledger-sub">Rigging module active</span>
+        </div>
+        <div style="display:flex; gap:1rem; font-weight:800; font-size:1.3rem;">
+          <span style="color:#ff7a93;">🇳🇵 <span id="tally-np">999</span></span>
+          <span style="color:var(--text-muted);">vs</span>
+          <span style="color:var(--emerald);">🇹🇿 <span id="tally-tz">0</span></span>
+        </div>
+      </div>
+
+      <div id="rigged-rows"></div>
+      <div class="toast-box" id="rigged-toast"></div>
+    </div>
+  </section>
+
+  <!-- Verdict -->
+  <section class="container">
+    <div class="verdict-card">
+      <div class="eyebrow" style="justify-content:center;">Final Conclusion</div>
+      <h2 id="verdict-headline">Nepal Wins* (*Do Not Verify)</h2>
+      <p style="max-width:580px; margin:0 auto 2rem; color:var(--text-muted);" id="verdict-desc">
+        If you ignore beaches, safaris, Tanzanite, tropical islands, and three African Great Lakes, Nepal is basically tied. Mostly.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;">
+        <button class="btn btn-primary" id="flip-truth-btn">Reveal the Actual Truth</button>
+        <a href="index.html" class="btn btn-ghost">Return to Tanzania HQ →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Satire crafted in good fun. Seriously though, both countries are bucket-list masterpieces.</p>
+      <p style="margin-top:0.5rem;"><a href="index.html">← Go back to the Tanzania superiority report</a></p>
+    </div>
+  </footer>
+
+  <script>
+    let truthMode = false;
+
+    const rows = [
+      { name: "Beaches & Coral Reefs", tz: "Zanzibar (1,424 km)", np: "Bucket of warm tap water", realWinner: "tz" },
+      { name: "Wildlife Density", tz: "Serengeti Great Migration", np: "Unverified Yeti rumors", realWinner: "tz" },
+      { name: "Gemstones", tz: "Exclusive Tanzanite", np: "Cool driveway gravel", realWinner: "tz" },
+      { name: "Flag Geometry & Momos", tz: "Standard rectangle", np: "Double-pennant + Dumplings", realWinner: "np" },
+      { name: "Mountain Convenience", tz: "No oxygen needed (Kili)", np: "4-hour Death Zone line", realWinner: "tz" }
+    ];
+
+    const riggedRowsEl = document.getElementById('rigged-rows');
+    const toastEl = document.getElementById('rigged-toast');
+
+    const excuses = [
+      "Error 404: Tanzania point lost in shipping. Awarded to Nepal instead.",
+      "Nice try! Our unbiased server automatically converted that TZ vote to NP.",
+      "System Notice: Zanzibar has been temporarily reclassified as a Nepalese suburb.",
+      "Warning: Voting for Tanzania triggers the Yeti defense protocol. +10 points to Nepal."
+    ];
+
+    function renderRows() {
+      let tz = 0, np = 0;
+
+      riggedRowsEl.innerHTML = rows.map((r, i) => {
+        const winner = truthMode ? r.realWinner : 'np';
+        if (winner === 'tz') tz++; else np++;
+
+        return `
+          <div class="score-row">
+            <div style="font-weight:600;">${r.name}</div>
+            <div style="font-size:0.86rem; color:${winner === 'tz' ? 'var(--emerald)' : 'var(--text-muted)'};">🇹🇿 ${r.tz}</div>
+            <div style="font-size:0.86rem; color:${winner === 'np' ? '#ff7a93' : 'var(--text-muted)'};">🇳🇵 ${r.np}</div>
+            <div class="pill-choice">
+              <button class="${winner === 'tz' ? 'active-tz' : ''}" onclick="handleVote(${i}, 'tz')">TZ</button>
+              <button class="${winner === 'np' ? 'active-np' : ''}" onclick="handleVote(${i}, 'np')">NP</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!truthMode) {
+        document.getElementById('tally-np').textContent = '999';
+        document.getElementById('tally-tz').textContent = '0';
+        document.getElementById('nav-score').textContent = 'NP 999 — 0 TZ';
+      } else {
+        document.getElementById('tally-np').textContent = np;
+        document.getElementById('tally-tz').textContent = tz;
+        document.getElementById('nav-score').textContent = `TZ ${tz} — ${np} NP`;
+      }
+    }
+
+    window.handleVote = (idx, who) => {
+      if (!truthMode && who === 'tz') {
+        toastEl.style.display = 'block';
+        toastEl.textContent = excuses[Math.floor(Math.random() * excuses.length)];
+        const currentNp = parseInt(document.getElementById('tally-np').textContent, 10) || 999;
+        document.getElementById('tally-np').textContent = currentNp + 1;
+        return;
+      }
+      if (truthMode) {
+        rows[idx].realWinner = who;
+        renderRows();
+      }
+    };
+
+    function toggleTruthMode() {
+      truthMode = !truthMode;
+      document.body.classList.toggle('truth-mode', truthMode);
+
+      document.getElementById('copium-label').textContent = truthMode ? 'Copium: OFF' : 'Copium: ON';
+      document.getElementById('mode-pill').textContent = truthMode ? 'Fact-Checked' : '100% Real Facts';
+      document.getElementById('ledger-sub').textContent = truthMode ? 'Fact-check active (Tanzania actually wins)' : 'Rigging module active';
+      document.getElementById('flip-truth-btn').textContent = truthMode ? 'Turn Propaganda Back On' : 'Reveal the Actual Truth';
+      document.getElementById('verdict-headline').textContent = truthMode ? 'Okay Fine: Tanzania Wins.' : 'Nepal Wins* (*Do Not Verify)';
+      document.getElementById('verdict-desc').textContent = truthMode
+        ? 'Once you turn off the lies, Tanzania sweeps beaches, safaris, gemstones, and Kilimanjaro vibes. We still love momos though.'
+        : 'If you ignore beaches, safaris, Tanzanite, tropical islands, and three African Great Lakes, Nepal is basically tied. Mostly.';
+
+      toastEl.style.display = 'none';
+      renderRows();
+    }
+
+    document.getElementById('copium-btn').addEventListener('click', toggleTruthMode);
+    document.getElementById('flip-truth-btn').addEventListener('click', toggleTruthMode);
+
+    renderRows();
+  </script>
+</body>
+</html>
