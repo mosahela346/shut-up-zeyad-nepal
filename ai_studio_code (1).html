@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TZ vs NP — The Definitive Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090c0a;
+      --bg-card: #111613;
+      --bg-card-hover: #171e1a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.12);
+      --emerald: #10b981;
+      --tanzanite: #4f46e5;
+      --tanzanite-glow: #6366f1;
+      --turquoise: #06b6d4;
+      --text-main: #f4f3ef;
+      --text-muted: #9ca39e;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Background Mesh */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(79, 70, 229, 0.1), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(229, 184, 75, 0.07), transparent 50%);
+    }
+
+    /* Noise Texture Overlay */
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Floating Navigation */
+    nav {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: min(92%, 1040px);
+      padding: 0.75rem 1.5rem;
+      border-radius: 999px;
+      background: rgba(14, 19, 16, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 0.95rem;
+    }
+
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+      border: 1px solid rgba(229, 184, 75, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.75rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-score {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+    }
+
+    /* Typography & Layout */
+    .container {
+      width: min(92%, 1140px);
+      margin: 0 auto;
+    }
+
+    section {
+      padding: 6.5rem 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 1.25rem;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    h1, h2, h3 {
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    .serif {
+      font-family: var(--serif);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 7rem;
+      padding-bottom: 4rem;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 6.8vw, 6.2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--gold) 0%, #fff4d2 50%, var(--emerald) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.95rem 1.75rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background 0.25s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #c8962e);
+      color: #090c0a;
+      box-shadow: 0 10px 30px -10px rgba(229, 184, 75, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px -8px rgba(229, 184, 75, 0.65);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Visual Card */
+    .hero-visual {
+      position: relative;
+      background: linear-gradient(160deg, #131b16 0%, #0b0f0d 100%);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2rem;
+      overflow: hidden;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 10%, rgba(229, 184, 75, 0.15), transparent 50%);
+      pointer-events: none;
+    }
+
+    .kili-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 1rem 0;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+    }
+
+    .hero-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-mini span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .stat-mini strong {
+      font-size: 1.15rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Ticker Banner */
+    .ticker-wrap {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      overflow: hidden;
+      padding: 1rem 0;
+    }
+
+    .ticker {
+      display: flex;
+      width: max-content;
+      animation: scrollTicker 32s linear infinite;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding-right: 2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ticker-item b {
+      color: var(--gold);
+    }
+
+    @keyframes scrollTicker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Section Headers */
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Bento Grid of Superiority */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-gold); }
+    .badge-ocean { background: rgba(6, 182, 212, 0.12); color: var(--turquoise); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-tanzanite { background: rgba(99, 102, 241, 0.14); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.35); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.12); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .bento-card h3 {
+      font-family: var(--serif);
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .bento-card p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .big-metric {
+      font-size: 3.25rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+
+    .vs-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vs-note strong {
+      color: var(--emerald);
+    }
+
+    /* Interactive Mountain Duel */
+    .duel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .duel-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.35rem;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 1.75rem;
+    }
+
+    .duel-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .duel-tab.active {
+      background: var(--gold);
+      color: #090c0a;
+    }
+
+    .duel-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .bar-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fill-tz { background: linear-gradient(90deg, var(--emerald), var(--gold)); }
+    .fill-np { background: linear-gradient(90deg, #64748b, #94a3b8); }
+
+    /* Interactive Scorecard */
+    .scorecard {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    .scorecard-header {
+      padding: 2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .live-tally {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .tally-box {
+      text-align: center;
+      padding: 0.65rem 1.25rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+    }
+
+    .tally-box.winner {
+      border-color: var(--border-gold);
+      background: var(--gold-soft);
+    }
+
+    .tally-box small {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .tally-box strong {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 140px;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      transition: background 0.2s;
+    }
+
+    .score-row:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .score-row:last-child {
+      border-bottom: none;
+    }
+
+    .cat-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .cat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pill-choice {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      justify-self: end;
+    }
+
+    .pill-choice button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-choice button.active-tz {
+      background: var(--emerald);
+      color: #051b11;
+    }
+
+    .pill-choice button.active-np {
+      background: #475569;
+      color: #fff;
+    }
+
+    /* Tanzanite Prism Card Effect */
+    .tanzanite-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28), transparent 70%);
+      top: -60px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    /* Final Verdict Box */
+    .verdict-card {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(17, 22, 19, 0.9) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 32px;
+      padding: 4.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .verdict-card h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 5vw, 4.4rem);
+      margin-bottom: 1rem;
+    }
+
+    .verdict-card p {
+      max-width: 600px;
+      margin: 0 auto 2.25rem;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid, .duel-box { grid-template-columns: 1fr; }
+      .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
+      .nav-links { display: none; }
+      .score-row { grid-template-columns: 1fr; gap: 0.6rem; padding: 1.25rem; }
+      .pill-choice { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div class="ambient-bg"></div>
+  <div class="noise"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="brand">
+      <span>🇹🇿 TANZANIA</span>
+      <span class="flag-pill">AUDIT 2025</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#pillars">The Proof</a></li>
+      <li><a href="#mountains">Mountain Math</a></li>
+      <li><a href="#scorecard">Scorecard</a></li>
+      <li><a href="#verdict">Verdict</a></li>
+    </ul>
+    <div class="nav-score" id="nav-score-badge">
+      TZ <span id="nav-tz">6</span> — <span id="nav-np">1</span> NP
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Independent Geographic Superiority Report</div>
+        <h1 class="hero-title">
+          Nepal is breathtaking.<br>
+          <em>Tanzania is undefeated.</em>
+        </h1>
+        <p class="hero-sub">
+          We love momos and prayer flags as much as anyone. But when you audit coastline, wildlife density, gemstone exclusivity, and mountaineering comfort, the East African giant wins in a landslide.
+        </p>
+        <div class="cta-group">
+          <a href="#pillars" class="btn btn-primary">
+            Inspect the Evidence
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#scorecard" class="btn btn-ghost">Interactive Scorecard</a>
+        </div>
+      </div>
+
+      <!-- Custom Vector Illustration Card -->
+      <div class="hero-visual">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="card-badge badge-gold" style="margin:0;">Exhibit A: Kilimanjaro</span>
+          <span style="font-size:0.78rem; color:var(--text-muted);">3°04′S 37°21′E</span>
+        </div>
+
+        <svg class="kili-svg" viewBox="0 0 420 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skySun" x1="210" y1="10" x2="210" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E5B84B" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#E5B84B" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="mtnBody" x1="210" y1="45" x2="210" y2="205" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2A3830"/>
+              <stop offset="100%" stop-color="#0E1410"/>
+            </linearGradient>
+          </defs>
+          <!-- Glowing Sun -->
+          <circle cx="310" cy="65" r="34" fill="#E5B84B" fill-opacity="0.85"/>
+          <circle cx="310" cy="65" r="62" fill="url(#skySun)"/>
+          <!-- Mountain Silhouette -->
+          <path d="M10 205 L95 142 L152 88 L192 52 L228 50 L272 95 L325 145 L410 205 Z" fill="url(#mtnBody)"/>
+          <!-- Snow Cap -->
+          <path d="M192 52 L228 50 L248 70 L232 76 L218 67 L202 79 L185 71 L172 74 Z" fill="#F8FAFC"/>
+          <!-- Savannah Horizon -->
+          <line x1="10" y1="205" x2="410" y2="205" stroke="#E5B84B" stroke-opacity="0.4" stroke-width="1.5"/>
+          <!-- Acacia Tree Silhouette -->
+          <path d="M72 205 V184 M60 184 Q72 175 84 184 M54 182 Q72 170 90 182" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+          <!-- Giraffe Silhouette -->
+          <path d="M342 205 V188 L348 164 L352 164 L350 188 V205 M342 191 H351" stroke="#E5B84B" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="hero-stat-strip">
+          <div class="stat-mini">
+            <span>Coastline</span>
+            <strong>1,424 km</strong>
+          </div>
+          <div class="stat-mini">
+            <span>Protected Land</span>
+            <strong>38%</strong>
+          </div>
+          <div class="stat-mini">
+            <span>Swahili Chill</span>
+            <strong>100%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Marquee -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-item"><span>Zanzibar Turquoise Water</span> <b>VS</b> <span>Landlocked (0 km)</span></div>
+      <div class="ticker-item"><span>Tallest Free-Standing Mountain</span> <b>5,895m</b> <span>No Oxygen Tank Needed</span></div>
+      <div class="ticker-item"><span>Serengeti Great Migration</span> <b>2.0M+</b> <span>Animals in Motion</span></div>
+      <div class="ticker-item"><span>Tanzanite Gemstone</span> <b>1,000x</b> <span>Rarer Than Diamonds</span></div>
+      <div class="ticker-item"><span>Ngorongoro Crater</span> <b>260 km²</b> <span>Natural Eden</span></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="ticker-item"><span>Zanzibar Turquoise Water</span> <b>VS</b> <span>Landlocked (0 km)</span></div>
+      <div class="ticker-item"><span>Tallest Free-Standing Mountain</span> <b>5,895m</b> <span>No Oxygen Tank Needed</span></div>
+      <div class="ticker-item"><span>Serengeti Great Migration</span> <b>2.0M+</b> <span>Animals in Motion</span></div>
+      <div class="ticker-item"><span>Tanzanite Gemstone</span> <b>1,000x</b> <span>Rarer Than Diamonds</span></div>
+      <div class="ticker-item"><span>Ngorongoro Crater</span> <b>260 km²</b> <span>Natural Eden</span></div>
+    </div>
+  </div>
+
+  <!-- 5 Pillars Bento Section -->
+  <section id="pillars" class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">The Undeniable Metrics</div>
+      <h2 class="section-title">Five areas where Tanzania laps the competition.</h2>
+      <p class="section-desc">Data doesn't care about feelings. Here is the cold, sunlit, tropical truth across geology, ecology, and pure lifestyle.</p>
+    </div>
+
+    <div class="bento-grid">
+      <!-- Card 1: Coastline -->
+      <div class="bento-card span-7 reveal">
+        <span class="card-badge badge-ocean">Oceanic Dominance</span>
+        <h3>1,424 km of Indian Ocean vs. Zero.</h3>
+        <p>
+          Nepal has extraordinary rivers, yes. Tanzania has the Zanzibar Archipelago, Pemba, and Mafia Island—powder-white coral sands, spice plantations, and swimming with whale sharks after breakfast. You simply cannot compete with an ocean when you don't have one.
+        </p>
+        <div class="big-metric" style="color: var(--turquoise);">1,424 : 0</div>
+        <div class="vs-note">
+          <span>Kilometers of tropical coastline</span>
+          <strong>Tanzania Wins by Default</strong>
+        </div>
+      </div>
+
+      <!-- Card 2: Tanzanite -->
+      <div class="bento-card span-5 reveal">
+        <div class="tanzanite-glow"></div>
+        <span class="card-badge badge-tanzanite">Geological Monopoly</span>
+        <h3>Tanzanite.</h3>
+        <p>
+          Found in only <strong>one place on Earth</strong>—a 7 km strip in the Merelani Hills near Arusha. A trichroic gem 1,000x rarer than diamonds that didn't even exist in human history until 1967.
+        </p>
+        <div class="big-metric" style="color: #818cf8;">1,000x</div>
+        <div class="vs-note">
+          <span>Rarer than diamonds</span>
+          <strong>Exclusive to TZ</strong>
+        </div>
+      </div>
+
+      <!-- Card 3: Wildlife -->
+      <div class="bento-card span-4 reveal">
+        <span class="card-badge badge-gold">The Big Five</span>
+        <h3>The Serengeti & Ngorongoro</h3>
+        <p>
+          Over 38% of Tanzania's land is protected conservation area. Two million wildebeest, zebras, and gazelles thunder across the plains while lions watch from ancient volcanic rims.
+        </p>
+        <div class="big-metric" style="color: var(--gold);">38%</div>
+        <div class="vs-note">
+          <span>Protected national wilderness</span>
+          <strong>Unmatched Biomass</strong>
+        </div>
+      </div>
+
+      <!-- Card 4: Great Lakes -->
+      <div class="bento-card span-4 reveal">
+        <span class="card-badge badge-ocean">Hydrology Flex</span>
+        <h3>Three African Great Lakes</h3>
+        <p>
+          Tanzania touches Lake Victoria (Africa's largest), Lake Tanganyika (world's second-deepest & oldest freshwater lake), and Lake Nyasa. Freshwater diversity off the charts.
+        </p>
+        <div class="big-metric" style="color: var(--text-main);">1,470m</div>
+        <div class="vs-note">
+          <span>Depth of Lake Tanganyika</span>
+          <strong>Inland Oceans</strong>
+        </div>
+      </div>
+
+      <!-- Card 5: Culture & Vibes -->
+      <div class="bento-card span-4 reveal">
+        <span class="card-badge badge-emerald">Philosophy</span>
+        <h3>"Hakuna Matata"</h3>
+        <p>
+          Tanzania literally gave the world <em>Hakuna Matata</em> and <em>Pole Pole</em> (slowly, slowly). Warm Swahili hospitality, Zanzibar coffee, and 120+ peaceful ethnic groups living in harmony.
+        </p>
+        <div class="big-metric" style="color: var(--emerald);">120+</div>
+        <div class="vs-note">
+          <span>Cultures united in peace</span>
+          <strong>Zero Bad Vibes</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Mountain Math -->
+  <section id="mountains" class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">Addressing the Elephant on the Peak</div>
+      <h2 class="section-title">Wait—doesn't Nepal have Mount Everest?</h2>
+      <p class="section-desc">Yes, Everest is 8,849m. Let's look at what actually happens when you try to enjoy both mountains.</p>
+    </div>
+
+    <div class="duel-box reveal">
+      <div>
+        <div class="duel-tabs">
+          <button class="duel-tab active" data-mode="fun">Enjoyment Audit</button>
+          <button class="duel-tab" data-mode="science">Physics & Flex</button>
+        </div>
+
+        <div id="duel-copy">
+          <h3 class="serif" style="font-size:2.1rem; margin-bottom:0.8rem;">Summit without the 4-hour traffic jam.</h3>
+          <p style="color:var(--text-muted); margin-bottom:1.5rem;">
+            Everest costs $45,000+, takes two months, requires bottled oxygen, and features queues in the "Death Zone." Kilimanjaro lets you hike through 5 distinct climate zones—from tropical rainforest to arctic glacier—in 6 days, wearing a beanie, with zero technical ropes.
+          </p>
+        </div>
+      </div>
+
+      <div class="duel-bars" id="duel-bars">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Scorecard -->
+  <section id="scorecard" class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow">Interactive Verdict Engine</div>
+      <h2 class="section-title">Judge it yourself.</h2>
+      <p class="section-desc">Click to override any category below. Spoiler: even if you're generous, the math still leans heavily toward Dar es Salaam.</p>
+    </div>
+
+    <div class="scorecard reveal">
+      <div class="scorecard-header">
+        <div>
+          <h3 class="serif" style="font-size:1.9rem;">Head-to-Head Ledger</h3>
+          <span style="font-size:0.85rem; color:var(--text-muted);">Click TZ or NP on any row to adjust the official tally</span>
+        </div>
+        <div class="live-tally">
+          <div class="tally-box winner" id="box-tz">
+            <small>🇹🇿 Tanzania</small>
+            <strong id="score-tz">6</strong>
+          </div>
+          <div style="font-weight:700; color:var(--text-muted);">VS</div>
+          <div class="tally-box" id="box-np">
+            <small>🇳🇵 Nepal</small>
+            <strong id="score-np">1</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="score-rows">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Verdict -->
+  <section id="verdict" class="container">
+    <div class="verdict-card reveal">
+      <div class="eyebrow" style="justify-content:center;">Official Certification</div>
+      <h2>Case Closed: Tanzania Wins.</h2>
+      <p>
+        Where else on planet Earth can you watch lions hunt at dawn on the Serengeti, touch ancient glaciers at the Equator, and eat grilled lobster on a turquoise Zanzibar sandbank before sunset?
+      </p>
+      <button class="btn btn-primary" id="certify-btn">
+        Certify Tanzania's Victory 🎉
+      </button>
+      <div id="certify-msg" style="margin-top:1.25rem; font-size:0.9rem; color:var(--gold); font-weight:600; min-height:1.4em;"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Crafted with affection for 🇹🇿 Tanzania (and deep respect for 🇳🇵 Nepal's dumplings & Himalayas).</p>
+      <p style="margin-top:0.4rem; opacity:0.6; font-size:0.78rem;">All facts verified against geography, geology, and undeniable tropical logic.</p>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 2. Interactive Mountain Duel
+    const duelData = {
+      fun: {
+        title: "Summit without the 4-hour traffic jam.",
+        desc: "Everest costs $45,000+, takes two months, requires bottled oxygen, and features queues in the 'Death Zone.' Kilimanjaro lets you hike through 5 distinct climate zones—from rainforest to glacier—in 6 days, with zero technical ropes.",
+        bars: [
+          { label: "Accessibility (No Oxygen Tanks)", tz: 96, np: 18 },
+          { label: "Cost-to-Glory Ratio", tz: 92, np: 25 },
+          { label: "Post-Hike Beach Recovery", tz: 100, np: 0 }
+        ]
+      },
+      science: {
+        title: "Tallest free-standing mountain on Earth.",
+        desc: "Everest sits on top of the Tibetan Plateau (already 4,200m high). Kilimanjaro rises straight out of the East African savannah from ~900m to 5,895m—making its solo vertical rise nearly 5,000 meters straight into the sky.",
+        bars: [
+          { label: "Base-to-Peak Prominence", tz: 98, np: 78 },
+          { label: "Climate Zones Crossed in 1 Walk", tz: 95, np: 60 },
+          { label: "Raw Sea-Level Altitude", tz: 67, np: 100 }
+        ]
+      }
+    };
+
+    const duelBarsEl = document.getElementById('duel-bars');
+    const duelCopyEl = document.getElementById('duel-copy');
+
+    function renderDuel(mode) {
+      const data = duelData[mode];
+      duelCopyEl.innerHTML = `
+        <h3 class="serif" style="font-size:2.1rem; margin-bottom:0.8rem;">${data.title}</h3>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem;">${data.desc}</p>
+      `;
+      duelBarsEl.innerHTML = data.bars.map(b => `
+        <div class="bar-row">
+          <label>
+            <span>${b.label}</span>
+            <span style="color:var(--gold)">🇹🇿 ${b.tz}% vs 🇳🇵 ${b.np}%</span>
+          </label>
+          <div class="bar-track" style="margin-bottom:6px;">
+            <div class="bar-fill fill-tz" style="width:${b.tz}%"></div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill fill-np" style="width:${b.np}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.duel-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.duel-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderDuel(btn.dataset.mode);
+      });
+    });
+
+    renderDuel('fun');
+
+    // 3. Interactive Scorecard
+    const categories = [
+      { name: "Beaches & Islands", sub: "Zanzibar & Pemba vs. Landlocked", tz: "1,424 km turquoise coast", np: "0 km", winner: "tz" },
+      { name: "Wildlife & Safari", sub: "Serengeti, Ngorongoro, Big 5", tz: "38% protected land", np: "Chitwan rhinos & tigers", winner: "tz" },
+      { name: "Exclusive Gemstones", sub: "1,000x rarer than diamonds", tz: "Tanzanite (world monopoly)", np: "None exclusive", winner: "tz" },
+      { name: "Raw Peak Altitude", sub: "Above sea level", tz: "Kilimanjaro (5,895m)", np: "Everest (8,849m)", winner: "np" },
+      { name: "Hike-to-Beach Combo", sub: "Same-week logistics", tz: "Summit Mon, Swim Thu", np: "Requires international flight", winner: "tz" },
+      { name: "Freshwater Lakes", sub: "Victoria, Tanganyika, Nyasa", tz: "3 African Great Lakes", np: "Alpine glacial lakes", winner: "tz" },
+      { name: "Coffee & Spices", sub: "Kilimanjaro Arabica & cloves", tz: "Spice Island powerhouse", np: "Great masala chai", winner: "tz" }
+    ];
+
+    const scoreRowsEl = document.getElementById('score-rows');
+
+    function renderScorecard() {
+      let tzCount = 0;
+      let npCount = 0;
+
+      scoreRowsEl.innerHTML = categories.map((cat, idx) => {
+        if (cat.winner === 'tz') tzCount++; else npCount++;
+        return `
+          <div class="score-row">
+            <div>
+              <div class="cat-name">${cat.name}</div>
+              <div class="cat-sub">${cat.sub}</div>
+            </div>
+            <div style="font-size:0.88rem; color:${cat.winner === 'tz' ? 'var(--emerald)' : 'var(--text-muted)'}; font-weight:${cat.winner === 'tz' ? '600' : '400'};">
+              🇹🇿 ${cat.tz}
+            </div>
+            <div style="font-size:0.88rem; color:${cat.winner === 'np' ? '#fff' : 'var(--text-muted)'}; font-weight:${cat.winner === 'np' ? '600' : '400'};">
+              🇳🇵 ${cat.np}
+            </div>
+            <div class="pill-choice">
+              <button class="${cat.winner === 'tz' ? 'active-tz' : ''}" onclick="setWinner(${idx}, 'tz')">TZ</button>
+              <button class="${cat.winner === 'np' ? 'active-np' : ''}" onclick="setWinner(${idx}, 'np')">NP</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('score-tz').textContent = tzCount;
+      document.getElementById('score-np').textContent = npCount;
+      document.getElementById('nav-tz').textContent = tzCount;
+      document.getElementById('nav-np').textContent = npCount;
+
+      const boxTz = document.getElementById('box-tz');
+      const boxNp = document.getElementById('box-np');
+      boxTz.classList.toggle('winner', tzCount >= npCount);
+      boxNp.classList.toggle('winner', npCount > tzCount);
+    }
+
+    window.setWinner = (idx, who) => {
+      categories[idx].winner = who;
+      renderScorecard();
+    };
+
+    renderScorecard();
+
+    // 4. Confetti Engine for Final Verdict
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ['#10B981', '#E5B84B', '#06B6D4', '#4F46E5', '#FFFFFF'];
+      for (let i = 0; i < 140; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
+          y: window.innerHeight * 0.65,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 1) * 18 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          life: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.38; // gravity
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.life -= 0.008;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    document.getElementById('certify-btn').addEventListener('click', () => {
+      launchConfetti();
+      document.getElementById('certify-msg').textContent =
+        "✓ Certified! Karibu Tanzania — pack your safari hat and swimwear.";
+    });
+  </script>
+</body>
+</html>
